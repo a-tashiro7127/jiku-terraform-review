@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS とエディター
+.DS_Store
+.idea/
+.vscode/
+
+# Terraform の作業ファイル。plan と state は機密情報を含むことがある
+.terraform/
+*.tfplan
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
+
+# 利用者の plan JSON と、このツールの出力
+plan.json
+*.plan.json
+tfplan.json
+report.md
+ai_summary.json
+/out/
+
+# 認証情報と秘密
+.env
+.env.*
+*.pem
+*.key
+credentials
+credentials.*
+.aws/
+
+# 例外: 架空のデータだけで作ったサンプルとテスト用データ
+!examples/sample_plan.json
+!tests/fixtures/*.json
+
+# 公開しない作業用の文書(記事の草案、公開の手順、需要検証の計画)
+/internal/

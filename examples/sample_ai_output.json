@@ -1,0 +1,183 @@
+{
+  "schema": "jiku-tfreview-ai/1",
+  "notice": "この出力は、ツールが固定のルールで判定した結果である。リソースの名前、属性の値、ポリシーの本文は含めていない。ただし、機密情報が完全に除かれていることは保証しない。どの種別のリソースにどのような変更があるかは、この出力から分かる。渡す前に内容を確認する。検出が 0 件であっても、変更が安全であることを意味しない。",
+  "instructions_for_ai": [
+    "重要度(severity)はツールの判定であり、変更しない。",
+    "変更の意図や背景を、この出力に無い情報から推測して断定しない。",
+    "この出力だけを根拠に、apply してよいと述べない。最終判断は人が plan を確認して行う。",
+    "ルールに無い変更は検出されていない可能性があることを、説明に含める。"
+  ],
+  "summary": {
+    "actions": {
+      "作成": 3,
+      "変更": 5,
+      "置き換え": 1,
+      "削除": 1,
+      "管理対象から外す": 0,
+      "読み取り": 0,
+      "変更なし": 2,
+      "分類不能": 0
+    },
+    "moved": 1,
+    "imported": 0,
+    "resources_without_rules": 2,
+    "unreadable_entries": 0
+  },
+  "findings": [
+    {
+      "resource_id": "R001",
+      "resource_type": "aws_db_instance",
+      "action": "置き換え(削除してから作成)",
+      "moved": false,
+      "rule_id": "DATA-002",
+      "severity": "高",
+      "title": "データを持つリソースの置き換え",
+      "message": "データを保持するリソースが作り直される。既存のデータは新しいリソースに引き継がれない可能性がある。",
+      "checks": [
+        "作成と削除の順序(変更種別の欄)を確認する。作成してから削除する場合も、古いリソースとそのデータは削除される。",
+        "置き換えの原因になった属性を確認し、置き換えを避ける方法がないかを調べる。",
+        "バックアップまたはスナップショットがあり、復元できるかを確認する。",
+        "作り直しの間の停止時間と、実施する時間帯を確認する。"
+      ]
+    },
+    {
+      "resource_id": "R002",
+      "resource_type": "aws_rds_cluster",
+      "action": "変更",
+      "moved": false,
+      "rule_id": "PROT-001",
+      "severity": "高",
+      "title": "削除保護の無効化",
+      "message": "リソースの削除保護が有効から無効に変更される。",
+      "checks": [
+        "削除保護を外す理由を確認する。",
+        "この後にリソースの削除や置き換えを予定しているかを確認する。"
+      ]
+    },
+    {
+      "resource_id": "R003",
+      "resource_type": "aws_security_group_rule",
+      "action": "作成",
+      "moved": false,
+      "rule_id": "SG-001",
+      "severity": "高",
+      "title": "管理用ポート、データベースのポート、または全ポートの全公開",
+      "message": "セキュリティグループの受信ルールに、すべての送信元(IPv4 の 0.0.0.0/0 または IPv6 の ::/0)からの許可が追加される。対象に、全ポート、SSH、RDP、主要なデータベースのポートのいずれかが含まれる。",
+      "checks": [
+        "送信元を特定のアドレス範囲に絞れないかを確認する。",
+        "Session Manager や踏み台など、ポートを公開しない方法で代替できないかを確認する。",
+        "このセキュリティグループが付いているリソースを確認する。"
+      ]
+    },
+    {
+      "resource_id": "R005",
+      "resource_type": "aws_iam_policy",
+      "action": "変更",
+      "moved": false,
+      "rule_id": "IAM-001",
+      "severity": "高",
+      "title": "すべての操作を許可する記述の追加",
+      "message": "IAM ポリシーに、すべての操作を許可する記述(Action が * 、または NotAction による許可)が追加される。このツールはポリシーの記述を比べるだけで、実際に有効になる権限は評価しない。有効な権限は、他のポリシー、条件(Condition)、拒否(Deny)、権限の境界、SCP によって変わる。",
+      "checks": [
+        "管理者相当の権限が必要な理由を確認する。",
+        "必要な操作だけに絞れないかを確認する。",
+        "このポリシーが付与される先(ユーザー、ロール、グループ)を確認する。"
+      ]
+    },
+    {
+      "resource_id": "R006",
+      "resource_type": "aws_iam_role_policy_attachment",
+      "action": "作成",
+      "moved": false,
+      "rule_id": "IAM-010",
+      "severity": "高",
+      "title": "管理者相当の管理ポリシーの付与",
+      "message": "管理者相当の AWS 管理ポリシー(AdministratorAccess、PowerUserAccess、IAMFullAccess)が付与される。このツールはポリシーの記述を比べるだけで、実際に有効になる権限は評価しない。有効な権限は、他のポリシー、条件(Condition)、拒否(Deny)、権限の境界、SCP によって変わる。",
+      "checks": [
+        "管理者相当の権限が必要な理由を確認する。",
+        "付与される先(ユーザー、ロール、グループ)と、それを使える人やシステムを確認する。"
+      ]
+    },
+    {
+      "resource_id": "R007",
+      "resource_type": "aws_s3_bucket_public_access_block",
+      "action": "変更",
+      "moved": false,
+      "rule_id": "S3-001",
+      "severity": "高",
+      "title": "S3 のパブリックアクセスブロックの解除",
+      "message": "S3 のパブリックアクセスブロックの設定が、無効化または削除される。",
+      "checks": [
+        "バケットを公開する必要があるかを確認する。",
+        "バケットポリシーと ACL で公開される範囲を確認する。"
+      ]
+    },
+    {
+      "resource_id": "R002",
+      "resource_type": "aws_rds_cluster",
+      "action": "変更",
+      "moved": false,
+      "rule_id": "PROT-002",
+      "severity": "中",
+      "title": "削除時の最終スナップショットを取らない設定",
+      "message": "データベースを削除するときに最終スナップショットを取らない設定に変更される。",
+      "checks": [
+        "削除の前にバックアップを別の方法で取るかを確認する。"
+      ]
+    },
+    {
+      "resource_id": "R004",
+      "resource_type": "aws_vpc_security_group_ingress_rule",
+      "action": "作成",
+      "moved": false,
+      "rule_id": "SG-002",
+      "severity": "中",
+      "title": "受信ルールの全公開",
+      "message": "セキュリティグループの受信ルールに、すべての送信元(IPv4 の 0.0.0.0/0 または IPv6 の ::/0)からの許可が追加される。",
+      "checks": [
+        "インターネットへの公開が意図したものかを確認する。",
+        "このセキュリティグループが付いているリソースを確認する。"
+      ]
+    },
+    {
+      "resource_id": "R005",
+      "resource_type": "aws_iam_policy",
+      "action": "変更",
+      "moved": false,
+      "rule_id": "IAM-004",
+      "severity": "中",
+      "title": "対象リソースを限定しない許可の記述",
+      "message": "IAM ポリシーに、対象リソースを * とする許可、または NotResource による許可が新たに現れる。このツールはポリシーの記述を比べるだけで、実際に有効になる権限は評価しない。有効な権限は、他のポリシー、条件(Condition)、拒否(Deny)、権限の境界、SCP によって変わる。",
+      "checks": [
+        "対象リソースを特定の ARN に絞れないかを確認する。"
+      ]
+    },
+    {
+      "resource_id": "R010",
+      "resource_type": "対応表に無い種別",
+      "action": "削除",
+      "moved": false,
+      "rule_id": "GEN-001",
+      "severity": "中",
+      "title": "リソースの削除",
+      "message": "リソースが削除される。",
+      "checks": [
+        "削除が意図した変更かを確認する。",
+        "このリソースに依存するリソースやシステムがないかを確認する。"
+      ]
+    },
+    {
+      "resource_id": "R008",
+      "resource_type": "aws_security_group",
+      "action": "変更",
+      "moved": false,
+      "rule_id": "SG-901",
+      "severity": "判定不能",
+      "title": "インラインの受信ルール全体が未確定",
+      "message": "セキュリティグループのインラインの受信ルール(ingress)全体が apply の後に決まる。ルールを別のリソースで管理し、インラインのルールを書いていない場合も、この表示になる。",
+      "checks": [
+        "インラインの受信ルールを書いている場合は、Terraform のコードで送信元とポートを直接確認する。"
+      ]
+    }
+  ]
+}
