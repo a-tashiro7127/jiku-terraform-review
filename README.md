@@ -93,12 +93,24 @@ Claude Code で動作する Skill の例を [skills/terraform-plan-review/SKILL.
 
 ### 確認した環境
 
+確認した環境は 2 種類あり、確認した内容が違う。
+
+AWS プロバイダーを使った plan の生成(手元の 1 つの環境だけで行った):
+
 | 項目 | 確認した版 | 確認していないもの |
 | --- | --- | --- |
-| OS | macOS、Linux(GitHub Actions の ubuntu-latest と macos-latest) | Windows |
-| Python | 3.12、3.13 | 3.11 以前(対応しない) |
+| OS | macOS | Linux、Windows |
 | Terraform | 1.15.7 | ほかの版、OpenTofu |
 | AWS プロバイダー | hashicorp/aws 6.75.0 | ほかの版 |
+
+Python の自動テスト(GitHub Actions。Terraform は実行せず、上の環境で作った plan JSON と、手で組み立てた plan JSON を読ませる):
+
+| 項目 | 確認した版 | 確認していないもの |
+| --- | --- | --- |
+| OS | Linux(ubuntu-latest)、macOS(macos-latest) | Windows |
+| Python | 3.12、3.13 | 3.11 以前(対応しない) |
+
+Linux で確認したのは、plan JSON を読んで判定する部分である。Linux で Terraform が出力する plan JSON を使った確認はしていない。
 
 プロバイダーの版によって属性名が違う場合、その属性のルールは働かない。
 
