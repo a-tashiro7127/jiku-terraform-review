@@ -10,6 +10,18 @@
 
 このツールは Terraform を実行しない。AWS に接続しない。ネットワーク通信を行わない。Python 3.12 以降の標準ライブラリだけで動く。
 
+## サンプルで試す
+
+Git と Python 3.12 以降があれば、架空の plan で試せる。Terraform、AWS の認証情報、追加パッケージは不要。
+
+```sh
+git clone --depth 1 --branch v0.1.0 https://github.com/a-tashiro7127/jiku-terraform-review.git
+cd jiku-terraform-review
+python3 -m jiku_tfreview examples/sample_plan.json
+```
+
+[出力例](examples/sample_report.md)の `DATA-002` では、DB を削除してから作成することと、置き換えの原因になった属性 `engine_version` を確認できる。自分の plan を使う前に[導入手順](docs/install.md)を参照する。
+
 ## 重要な注意
 
 - このツールはレビューの補助であり、安全を保証しない。ルールに無い危険な変更は検出しない。安全な変更を警告することもある。
